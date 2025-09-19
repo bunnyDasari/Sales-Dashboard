@@ -31,19 +31,22 @@ function Dashboard() {
     const [topCustomers, setTopCustomers] = useState([]);
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
-
+    const [server, setServer] = useState(true)
     const fetchData = async () => {
         try {
             let query = "";
             if (startDate && endDate) query = `?start=${startDate}&end=${endDate}`;
 
-            const { data: revData } = await axios.get(`http://localhost:3001/api/revenue${query}`);
+            const { data: revData } = await axios.get(`https://sales-dashboard-qf1q.onrender.com/api/revenue${query}`);
+            if (revData) {
+                setServer(!server)
+            }
             setRevenue(revData.totalRevenue || 0);
 
-            const { data: prodData } = await axios.get(`http://localhost:3001/api/top-products${query}`);
+            const { data: prodData } = await axios.get(`https://sales-dashboard-qf1q.onrender.com/api/top-products${query}`);
             setTopProducts(prodData);
 
-            const { data: custData } = await axios.get(`http://localhost:3001/api/top-customers${query}`);
+            const { data: custData } = await axios.get(`https://sales-dashboard-qf1q.onrender.com/api/top-customers${query}`);
             setTopCustomers(custData);
         } catch (err) {
             console.error("Error fetching data", err);
@@ -105,7 +108,7 @@ function Dashboard() {
                 <button onClick={fetchData}>Apply Filter</button>
             </div>
 
-
+            {server && <p className="paraCa">Server is deployed on Render it takes 60 sec time to spin up please Wait</p>}
             <div className="card">
                 <h2>Total Revenue</h2>
                 <p>₹ {Math.round(revenue).toLocaleString()}</p>
